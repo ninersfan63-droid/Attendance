@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Smith — Penn Quarter (105) | 2026 Attendance Tracker</title>
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: {
+              950: '#0D1017',
+              900: '#141923',
+              800: '#1E2533',
+              700: '#2A3346',
+            },
+            brass: {
+              50: '#FBF7EE',
+              100: '#F4E9D2',
+              200: '#E8D1A3',
+              400: '#CBA358',
+              500: '#B48A3E',
+              600: '#96702E',
+              700: '#765622',
+            },
+            alabaster: '#F8FAFC',
+          },
+          boxShadow: {
+            'executive': '0 1px 3px 0 rgba(20, 25, 35, 0.06), 0 1px 2px -1px rgba(20, 25, 35, 0.04)',
+            'popover': '0 12px 32px -4px rgba(20, 25, 35, 0.22), 0 4px 12px -2px rgba(20, 25, 35, 0.12)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js CDN for Monthly Trend Visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* Custom Scrollbars & Sticky Column Refinements */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F1F5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    .matrix-scroll-container {
+      scrollbar-gutter: stable;
+    }
+
+    /* Sticky Month Column on Individual Matrix */
+    .sticky-col-left {
+      position: sticky;
+      left: 0;
+      z-index: 15;
+    }
+
+    /* Subtle Diagonal Hatching for Invalid 2026 Calendar Dates */
+    .invalid-date-cell {
+      background-color: #F1F5F9;
+      background-image: repeating-linear-gradient(
+        -45deg,
+        #F1F5F9,
+        #F1F5F9 4px,
+        #E2E8F0 4px,
+        #E2E8F0 5px
+      );
+    }
+
+    /* Print Stylesheet for Executive Single-Page & Individual Reports */
+    @media print {
+      @page {
+        size: landscape;
+        margin: 0.4in;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #0F172A !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      .print-shadow-none {
+        box-shadow: none !important;
+        border: 1px solid #CBD5E1 !important;
+      }
+      .matrix-scroll-container {
+        overflow: visible !important;
+      }
+      table {
+        font-size: 9px !important;
+      }
+      th, td {
+        padding: 3px 4px !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-alabaster text-slate-800 font-sans antialiased selection:bg-brass-200 selection:text-obsidian-900">
+
+  <!-- Top Executive Navigation Header -->
+  <header class="bg-obsidian-900 text-white border-b border-brass-500/40 sticky top-0 z-30 shadow-md no-print">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between py-3 gap-3">
+        
+        <!-- Brand Identity -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-brass-400 to-brass-600 flex items-center justify-center text-obsidian-950 font-display font-extrabold text-lg shadow-inner border border-brass-200/40 shrink-0">
+              TS
+            </div>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 class="font-display font-bold tracking-wider text-sm sm:text-base text-white uppercase">
+                  The Smith <span class="text-brass-400 mx-1">&bull;</span> Penn Quarter (105)
+                </h1>
+                <span class="px-2 py-0.5 text-[11px] font-semibold tracking-wide uppercase rounded-full bg-obsidian-800 text-brass-400 border border-brass-500/30">
+                  2026 Roster
+                </span>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">Hospitality Operations &amp; Attendance Command Center</p>
+            </div>
+          </div>
+
+          <!-- Mobile Quick Log CTA -->
+          <button onclick="openQuickLogModal()" class="lg:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-brass-500 hover:bg-brass-400 text-obsidian-950 font-semibold text-xs transition shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            Log
+          </button>
+        </div>
+
+        <!-- Primary Navigation Mode Switcher & Global Actions -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <!-- View Tabs -->
+          <nav class="inline-flex p-1 rounded-xl bg-obsidian-950/90 border border-obsidian-700/80" aria-label="Primary Views">
+            <button id="nav-btn-dashboard" onclick="switchView('dashboard')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-brass-500 text-obsidian-950 shadow-sm">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+              Executive Summary
+            </button>
+            <button id="nav-btn-individual" onclick="switchView('individual')" class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-white">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/></svg>
+              Individual Sheet (12-Mo)
+            </button>
+          </nav>
+
+          <div class="h-6 w-px bg-obsidian-700 hidden sm:block"></div>
+
+          <!-- Primary Quick-Log CTA -->
+          <button onclick="openQuickLogModal()" class="hidden lg:inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brass-500 hover:bg-brass-400 active:bg-brass-600 text-obsidian-950 font-bold text-xs sm:text-sm transition shadow-sm cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+            Log Incident
+          </button>
+
+          <!-- Data & Print Utilities Dropdown -->
+          <div class="relative" id="data-menu-wrapper">
+            <button onclick="toggleDataMenu()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-slate-200 border border-obsidian-700 text-xs font-medium transition cursor-pointer">
+              <svg class="w-4 h-4 text-brass-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+              <span>Export / Backup</span>
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+            </button>
+
+            <div id="data-menu-dropdown" class="hidden absolute right-0 mt-2 w-60 rounded-xl bg-white text-slate-800 shadow-popover border border-slate-200 py-1.5 z-50 text-xs">
+              <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">CSV Spreadsheets</div>
+              <button onclick="exportSummaryCSV(); closeDataMenu();" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2.5 font-medium text-slate-700">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                Export 73-Roster Summary (.csv)
+              </button>
+              <button onclick="exportIndividualCSV(); closeDataMenu();" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2.5 font-medium text-slate-700">
+                <span class="w-2 h-2 rounded-full bg-brass-500"></span>
+                Export Current Employee Sheet (.csv)
+              </button>
+              <div class="my-1 border-t border-slate-100"></div>
+              <div class="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">System Portability</div>
+              <button onclick="exportBackupJSON(); closeDataMenu();" class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2.5 font-medium text-slate-700">
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5m8.25 3v6.75m0 0l-3-3m3 3l3-3M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/></svg>
+                Download JSON Backup
+              </button>
+              <label class="w-full text-left px-3.5 py-2 hover:bg-slate-50 flex items-center gap-2.5 font-medium text-slate-700 cursor-pointer">
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg>
+                Restore JSON Backup
+                <input type="file" id="json-import-input" accept=".json" class="hidden" onchange="importBackupJSON(event)" />
+              </label>
+              <div class="my-1 border-t border-slate-100"></div>
+              <button onclick="openResetConfirmModal(); closeDataMenu();" class="w-full text-left px-3.5 py-2 hover:bg-rose-50 flex items-center gap-2.5 font-medium text-rose-600">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99"/></svg>
+                Reset All 2026 Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Print Button -->
+          <button onclick="window.print()" title="Print Clean Executive Report" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-slate-200 border border-obsidian-700 text-xs font-medium transition cursor-pointer">
+            <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z"/></svg>
+            <span class="hidden sm:inline">Print</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Print-Only Executive Letterhead -->
+  <div class="hidden print-only mb-4 pb-3 border-b-2 border-obsidian-900">
+    <div class="flex items-center justify-between">
+      <div>
+        <h1 class="font-display font-bold text-lg uppercase tracking-wider text-obsidian-900">The Smith &bull; Penn Quarter (105)</h1>
+        <p class="text-xs text-slate-600" id="print-subtitle">2026 Annual Attendance &amp; Punctuality Report</p>
+      </div>
+      <div class="text-right text-xs text-slate-500">
+        <p id="print-date-stamp"></p>
+        <p>Points Policy: L = 0.5 pt | CO = 1.0 pt | NCNS = 3.0 pts</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace Layout -->
+  <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="flex flex-col xl:flex-row gap-6">
+
+      <!-- Searchable 73-Employee Quick-Jump Sidebar (Desktop) -->
+      <aside class="w-full xl:w-72 shrink-0 no-print">
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-executive overflow-hidden xl:sticky xl:top-24">
+          <div class="bg-obsidian-900 px-4 py-3.5 border-b border-obsidian-800 flex items-center justify-between">
+            <div>
+              <h2 class="font-display font-bold text-xs uppercase tracking-wider text-white">Team Roster</h2>
+              <p class="text-[11px] text-slate-400">73 Active Team Members</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-md bg-obsidian-800 text-brass-400 font-semibold text-xs border border-brass-500/20">105</span>
+          </div>
+
+          <!-- Sidebar Search Input -->
+          <div class="p-3 border-b border-slate-100 bg-slate-50/60">
+            <div class="relative">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+              <input
+                type="text"
+                id="sidebar-search-input"
+                placeholder="Jump to employee..."
+                oninput="renderSidebarRoster()"
+                class="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:border-brass-500 focus:ring-2 focus:ring-brass-500/15 transition"
+              />
+            </div>
+          </div>
+
+          <!-- Scrollable 73-Employee Directory -->
+          <div id="sidebar-roster-list" class="max-h-56 xl:max-h-[calc(100vh-15.5rem)] overflow-y-auto divide-y divide-slate-100">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- Primary Content Area -->
+      <main class="flex-1 min-w-0">
+
+        <!-- ========================================================= -->
+        <!-- VIEW 1: EXECUTIVE SUMMARY DASHBOARD                       -->
+        <!-- ========================================================= -->
+        <section id="view-dashboard" class="space-y-6">
+
+          <!-- Top Executive KPI Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5" id="dashboard-kpi-grid">
+            <!-- Populated dynamically via JS -->
+          </div>
+
+          <!-- Monthly Trend Chart + Policy Legend -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Chart Card -->
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200/90 shadow-executive p-5 print-shadow-none">
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="font-display font-bold text-base text-obsidian-900">2026 Monthly Attendance Trend</h3>
+                  <p class="text-xs text-slate-500">Breakdown of Late (L), Called Out (CO), and No Call / No Show (NCNS) by month</p>
+                </div>
+                <div class="flex items-center gap-3 text-xs font-medium">
+                  <span class="inline-flex items-center gap-1.5 text-slate-700"><span class="w-2.5 h-2.5 rounded-sm bg-amber-500"></span>Late (L)</span>
+                  <span class="inline-flex items-center gap-1.5 text-slate-700"><span class="w-2.5 h-2.5 rounded-sm bg-blue-600"></span>Called Out (CO)</span>
+                  <span class="inline-flex items-center gap-1.5 text-slate-700"><span class="w-2.5 h-2.5 rounded-sm bg-rose-600"></span>NCNS</span>
+                </div>
+              </div>
+              <div class="relative h-56 w-full">
+                <canvas id="monthlyTrendChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Point System & Standing Rubric Card -->
+            <div class="bg-white rounded-2xl border border-slate-200/90 shadow-executive p-5 flex flex-col justify-between print-shadow-none">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <h3 class="font-display font-bold text-base text-obsidian-900">Attendance Rubric</h3>
+                  <span class="text-[11px] font-semibold uppercase tracking-wider text-brass-600 bg-brass-50 px-2.5 py-0.5 rounded-full border border-brass-200">Store 105 Policy</span>
+                </div>
+                <p class="text-xs text-slate-500 mb-4 leading-relaxed">
+                  Points automatically accrue across all 12 monthly sheets to surface coaching opportunities and commendations.
+                </p>
+
+                <div class="space-y-2.5 text-xs">
+                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-amber-50/70 border border-amber-200/70">
+                    <div class="flex items-center gap-2.5">
+                      <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold border border-amber-300">L</span>
+                      <span class="font-semibold text-slate-800">Late Arrival</span>
+                    </div>
+                    <span class="font-bold text-amber-900">0.5 pts</span>
+                  </div>
+
+                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-blue-50/70 border border-blue-200/70">
+                    <div class="flex items-center gap-2.5">
+                      <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 font-bold border border-blue-300">CO</span>
+                      <span class="font-semibold text-slate-800">Called Out</span>
+                    </div>
+                    <span class="font-bold text-blue-900">1.0 pt</span>
+                  </div>
+
+                  <div class="flex items-center justify-between p-2.5 rounded-xl bg-rose-50/70 border border-rose-200/70">
+                    <div class="flex items-center gap-2.5">
+                      <span class="px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 font-bold border border-rose-300">NCNS</span>
+                      <span class="font-semibold text-slate-800">No Call / No Show</span>
+                    </div>
+                    <span class="font-bold text-rose-900">3.0 pts</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="mt-4 pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px]">
+                <div class="flex items-center gap-1.5 text-emerald-700 font-medium">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500"></span> 0 pts: Perfect
+                </div>
+                <div class="flex items-center gap-1.5 text-slate-600 font-medium">
+                  <span class="w-2 h-2 rounded-full bg-sky-500"></span> &lt;5 pts: Good Standing
+                </div>
+                <div class="flex items-center gap-1.5 text-amber-700 font-medium">
+                  <span class="w-2 h-2 rounded-full bg-amber-500"></span> &ge;5 pts: Review Needed
+                </div>
+                <div class="flex items-center gap-1.5 text-rose-700 font-medium">
+                  <span class="w-2 h-2 rounded-full bg-rose-600"></span> &ge;1 NCNS: Action Req.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 73-Employee Summary Directory Table -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-executive overflow-hidden print-shadow-none">
+            <!-- Table Toolbar -->
+            <div class="p-4 sm:p-5 border-b border-slate-200/80 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 no-print">
+              <!-- Standing Filter Pills -->
+              <div class="flex flex-wrap items-center gap-1.5" id="standing-filter-pills">
+                <!-- Populated dynamically via JS -->
+              </div>
+
+              <!-- Table Search -->
+              <div class="relative w-full lg:w-72">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z"/></svg>
+                <input
+                  type="text"
+                  id="table-search-input"
+                  placeholder="Filter team members by name..."
+                  oninput="renderDashboardTable()"
+                  class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:border-brass-500 focus:ring-2 focus:ring-brass-500/15 transition"
+                />
+              </div>
+            </div>
+
+            <!-- Responsive Table Container -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-obsidian-900 text-slate-200 text-[11px] uppercase tracking-wider font-semibold">
+                    <th class="py-3.5 px-4 w-12 text-center">#</th>
+                    <th class="py-3.5 px-4 cursor-pointer hover:text-brass-400 transition select-none" onclick="setSort('name')">
+                      <div class="flex items-center gap-1">Team Member <span id="sort-ind-name" class="text-brass-400">&uarr;</span></div>
+                    </th>
+                    <th class="py-3.5 px-3 text-center cursor-pointer hover:text-brass-400 transition select-none" onclick="setSort('late')">
+                      <div class="inline-flex items-center gap-1">Late (L) <span id="sort-ind-late" class="text-brass-400"></span></div>
+                    </th>
+                    <th class="py-3.5 px-3 text-center cursor-pointer hover:text-brass-400 transition select-none" onclick="setSort('co')">
+                      <div class="inline-flex items-center gap-1">Called Out (CO) <span id="sort-ind-co" class="text-brass-400"></span></div>
+                    </th>
+                    <th class="py-3.5 px-3 text-center cursor-pointer hover:text-brass-400 transition select-none" onclick="setSort('ncns')">
+                      <div class="inline-flex items-center gap-1">NCNS <span id="sort-ind-ncns" class="text-brass-400"></span></div>
+                    </th>
+                    <th class="py-3.5 px-3 text-center cursor-pointer hover:text-brass-400 transition select-none" onclick="setSort('total')">
+                      <div class="inline-flex items-center gap-1">Total Incidents <span id="sort-ind-total" class="text-brass-400"></span></div>
+                    </th>
+                    <th class="py-3.5 px-3 text-center cursor-pointer hover:text-brass-400 transition select-none" onclick="setSort('points')">
+                      <div class="inline-flex items-center gap-1">Points <span id="sort-ind-points" class="text-brass-400"></span></div>
+                    </th>
+                    <th class="py-3.5 px-4">Standing</th>
+                    <th class="py-3.5 px-4 text-right no-print">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="dashboard-table-body" class="divide-y divide-slate-100 text-xs sm:text-sm">
+                  <!-- Populated dynamically via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- VIEW 2: INDIVIDUAL EMPLOYEE FULL-YEAR 12-MONTH MATRIX     -->
+        <!-- ========================================================= -->
+        <section id="view-individual" class="hidden space-y-5">
+
+          <!-- Employee Switcher & Sheet Header -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-executive p-4 sm:p-5 print-shadow-none">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+              
+              <!-- Left: Back + Employee Switcher + Prev/Next -->
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button onclick="switchView('dashboard')" class="no-print inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18"/></svg>
+                  Summary
+                </button>
+
+                <div class="flex items-center gap-1.5">
+                  <button onclick="navigateEmployee(-1)" title="Previous Employee" class="no-print p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+                  </button>
+
+                  <div class="relative">
+                    <select id="employee-select-dropdown" onchange="selectEmployeeByIndex(Number(this.value))" class="appearance-none bg-obsidian-900 text-white font-display font-bold text-sm sm:text-base pl-4 pr-10 py-2 rounded-xl border border-brass-500/40 focus:outline-none focus:ring-2 focus:ring-brass-500 cursor-pointer">
+                      <!-- Populated dynamically via JS -->
+                    </select>
+                    <svg class="w-4 h-4 text-brass-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none no-print" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/></svg>
+                  </div>
+
+                  <button onclick="navigateEmployee(1)" title="Next Employee" class="no-print p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+                  </button>
+                </div>
+
+                <span id="ind-roster-position" class="text-xs font-medium text-slate-400 ml-1"></span>
+              </div>
+
+              <!-- Right: Employee Sheet Actions -->
+              <div class="flex flex-wrap items-center gap-2 no-print">
+                <button onclick="openQuickLogModal(state.selectedEmployeeIdx)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-brass-500 hover:bg-brass-400 text-obsidian-950 font-bold text-xs transition shadow-sm cursor-pointer">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>
+                  Log for Employee
+                </button>
+                <button onclick="exportIndividualCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 font-semibold text-xs transition cursor-pointer">
+                  Export Sheet CSV
+                </button>
+                <button onclick="window.print()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 text-white font-semibold text-xs transition cursor-pointer">
+                  Print Employee Report
+                </button>
+              </div>
+            </div>
+
+            <!-- Individual KPI Strip -->
+            <div class="mt-4 pt-4 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" id="individual-kpi-strip">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+
+          <!-- Interactive Legend Bar -->
+          <div class="bg-white rounded-xl border border-slate-200/90 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs no-print">
+            <div class="flex items-center gap-2 text-slate-600 font-medium">
+              <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-brass-100 text-brass-700 font-bold text-[11px]">i</span>
+              <span>Click any valid 2026 calendar cell below to assign or clear an attendance code &amp; note.</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="inline-flex items-center gap-1.5 font-semibold text-amber-800"><span class="px-1.5 py-0.5 rounded bg-amber-100 border border-amber-300 text-[10px] font-bold">L</span> Late (0.5 pt)</span>
+              <span class="inline-flex items-center gap-1.5 font-semibold text-blue-800"><span class="px-1.5 py-0.5 rounded bg-blue-100 border border-blue-300 text-[10px] font-bold">CO</span> Called Out (1.0 pt)</span>
+              <span class="inline-flex items-center gap-1.5 font-semibold text-rose-800"><span class="px-1.5 py-0.5 rounded bg-rose-100 border border-rose-300 text-[10px] font-bold">NCNS</span> No Call/Show (3.0 pts)</span>
+              <span class="inline-flex items-center gap-1.5 text-slate-400"><span class="w-4 h-4 rounded invalid-date-cell border border-slate-200 inline-block"></span> Non-Calendar Day</span>
+            </div>
+          </div>
+
+          <!-- 12-Month × 31-Day Matrix Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-executive overflow-hidden print-shadow-none">
+            <div class="overflow-x-auto matrix-scroll-container">
+              <table class="w-full border-collapse text-xs" id="individual-matrix-table">
+                <!-- Populated dynamically via JS -->
+              </table>
+            </div>
+          </div>
+
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FLOATING CELL POPOVER (FOR INDIVIDUAL 12-MONTH MATRIX CELLS)          -->
+  <!-- ===================================================================== -->
+  <div id="cell-popover" class="hidden fixed z-50 w-64 rounded-2xl bg-white border border-slate-200 shadow-popover p-3.5 text-xs">
+    <div class="flex items-center justify-between pb-2 mb-2.5 border-b border-slate-100">
+      <div>
+        <div class="font-display font-bold text-obsidian-900 text-sm" id="popover-date-label">January 1, 2026</div>
+        <div class="text-[11px] text-slate-500" id="popover-emp-label">Employee Name</div>
+      </div>
+      <button onclick="closeCellPopover()" class="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="space-y-1.5 mb-3">
+      <button onclick="applyCellCode('')" id="pop-opt-clear" class="w-full flex items-center justify-between px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 font-semibold text-slate-700 transition cursor-pointer">
+        <span>Clear / Present</span>
+        <span class="text-[11px] text-slate-400">0 pts</span>
+      </button>
+
+      <button onclick="applyCellCode('L')" id="pop-opt-L" class="w-full flex items-center justify-between px-3 py-2 rounded-xl border border-amber-200 bg-amber-50/60 hover:bg-amber-100/80 font-semibold text-amber-900 transition cursor-pointer">
+        <span class="flex items-center gap-2"><span class="px-1.5 py-0.5 rounded bg-amber-200/80 text-amber-950 font-bold text-[10px]">L</span> Late</span>
+        <span class="text-[11px] font-bold text-amber-700">+0.5 pt</span>
+      </button>
+
+      <button onclick="applyCellCode('CO')" id="pop-opt-CO" class="w-full flex items-center justify-between px-3 py-2 rounded-xl border border-blue-200 bg-blue-50/60 hover:bg-blue-100/80 font-semibold text-blue-900 transition cursor-pointer">
+        <span class="flex items-center gap-2"><span class="px-1.5 py-0.5 rounded bg-blue-200/80 text-blue-950 font-bold text-[10px]">CO</span> Called Out</span>
+        <span class="text-[11px] font-bold text-blue-700">+1.0 pt</span>
+      </button>
+
+      <button onclick="applyCellCode('NCNS')" id="pop-opt-NCNS" class="w-full flex items-center justify-between px-3 py-2 rounded-xl border border-rose-200 bg-rose-50/60 hover:bg-rose-100/80 font-semibold text-rose-900 transition cursor-pointer">
+        <span class="flex items-center gap-2"><span class="px-1.5 py-0.5 rounded bg-rose-200/80 text-rose-950 font-bold text-[10px]">NCNS</span> No Call / No Show</span>
+        <span class="text-[11px] font-bold text-rose-700">+3.0 pts</span>
+      </button>
+    </div>
+
+    <div>
+      <label class="block text-[11px] font-semibold text-slate-600 mb-1">Optional Shift / Day Note</label>
+      <div class="flex gap-1.5">
+        <input type="text" id="popover-day-note" placeholder="e.g., 15m late, AM shift..." class="flex-1 px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:border-brass-500" />
+        <button onclick="savePopoverDayNote()" class="px-2.5 py-1.5 rounded-lg bg-obsidian-900 text-white font-semibold text-[11px] hover:bg-obsidian-800 cursor-pointer">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- QUICK LOG INCIDENT MODAL                                              -->
+  <!-- ===================================================================== -->
+  <div id="quick-log-modal" class="hidden fixed inset-0 z-50 bg-obsidian-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden animate-fadeIn">
+      <div class="bg-obsidian-900 px-5 py-4 border-b border-brass-500/30 flex items-center justify-between">
+        <div>
+          <h3 class="font-display font-bold text-white text-base">Log Attendance Incident</h3>
+          <p class="text-xs text-slate-400">The Smith &bull; Penn Quarter (105) &mdash; 2026</p>
+        </div>
+        <button onclick="closeQuickLogModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-obsidian-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form onsubmit="submitQuickLog(event)" class="p-5 space-y-4 text-sm">
+        <!-- Searchable Employee Picker -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Team Member</label>
+          <input
+            type="text"
+            id="modal-emp-search"
+            placeholder="Filter roster..."
+            oninput="filterModalEmployeeOptions()"
+            class="w-full px-3 py-1.5 mb-1.5 text-xs bg-slate-50 border border-slate-200 rounded-lg focus:bg-white focus:outline-none focus:border-brass-500"
+          />
+          <select id="modal-emp-select" required class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-medium text-obsidian-900 focus:outline-none focus:border-brass-500 focus:ring-2 focus:ring-brass-500/20">
+            <!-- Populated dynamically via JS -->
+          </select>
+        </div>
+
+        <!-- Date in 2026 -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Shift Date (2026)</label>
+          <input
+            type="date"
+            id="modal-date-input"
+            min="2026-01-01"
+            max="2026-12-31"
+            required
+            class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-sm font-medium text-obsidian-900 focus:outline-none focus:border-brass-500 focus:ring-2 focus:ring-brass-500/20"
+          />
+        </div>
+
+        <!-- Incident Type Selection -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Incident Classification</label>
+          <div class="grid grid-cols-3 gap-2.5">
+            <label class="cursor-pointer">
+              <input type="radio" name="incidentCode" value="L" class="peer sr-only" checked />
+              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-amber-500 peer-checked:bg-amber-50 text-center transition">
+                <div class="font-display font-extrabold text-amber-700 text-base">L</div>
+                <div class="text-[11px] font-semibold text-slate-700">Late</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">0.5 pt</div>
+              </div>
+            </label>
+
+            <label class="cursor-pointer">
+              <input type="radio" name="incidentCode" value="CO" class="peer sr-only" />
+              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50 text-center transition">
+                <div class="font-display font-extrabold text-blue-700 text-base">CO</div>
+                <div class="text-[11px] font-semibold text-slate-700">Called Out</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">1.0 pt</div>
+              </div>
+            </label>
+
+            <label class="cursor-pointer">
+              <input type="radio" name="incidentCode" value="NCNS" class="peer sr-only" />
+              <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-rose-600 peer-checked:bg-rose-50 text-center transition">
+                <div class="font-display font-extrabold text-rose-700 text-base">NCNS</div>
+                <div class="text-[11px] font-semibold text-slate-700">No Call/Show</div>
+                <div class="text-[10px] text-slate-500 mt-0.5">3.0 pts</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Manager Note -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Manager Note (Optional)</label>
+          <textarea
+            id="modal-note-input"
+            rows="2"
+            placeholder="e.g., Called 2 hours prior to dinner shift; doctor note provided..."
+            class="w-full px-3 py-2 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-brass-500 focus:ring-2 focus:ring-brass-500/20"
+          ></textarea>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2.5 border-t border-slate-100">
+          <button type="button" onclick="closeQuickLogModal()" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-600 font-semibold text-xs sm:text-sm hover:bg-slate-50 cursor-pointer">
+            Cancel
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-brass-500 hover:bg-brass-400 text-obsidian-950 font-bold text-xs sm:text-sm shadow-sm transition cursor-pointer">
+            Save Incident
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CUSTOM RESET CONFIRMATION MODAL (NEVER USES alert() OR confirm())     -->
+  <!-- ===================================================================== -->
+  <div id="reset-confirm-modal" class="hidden fixed inset-0 z-50 bg-obsidian-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-sm w-full p-5">
+      <div class="flex items-center gap-3 text-rose-600 mb-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/></svg>
+        </div>
+        <div>
+          <h4 class="font-display font-bold text-obsidian-900 text-base">Reset All 2026 Data?</h4>
+          <p class="text-xs text-slate-500">This clears all logged incidents and manager notes.</p>
+        </div>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed mb-4">
+        All 73 team members will be restored to a clean slate for 2026. Consider downloading a JSON backup first.
+      </p>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeResetConfirmModal()" class="px-3.5 py-2 rounded-xl border border-slate-200 text-slate-700 font-semibold text-xs hover:bg-slate-50 cursor-pointer">Cancel</button>
+        <button onclick="confirmResetAllData()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-sm cursor-pointer">Yes, Clear All Data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC                                                     -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. EXACT 73-EMPLOYEE ROSTER (ALPHABETICALLY SORTED)
+    const ROSTER_2026 = [
+      "Aakriti Gupta", "Aaron Johnson", "Aissata Diarre", "Alejandro Mollo", "Alfredo Jurado",
+      "Allie Garza", "Allynne Yates", "Andrea Alvarado", "Angie Terrell", "Betania Hernandez Fuentes",
+      "Breyannah Reid", "Brianna Grier", "Bryan Mayorga Ramos", "Caleb Clark", "Carlos Andrade",
+      "Chara Fennell", "Chris Fowler", "Claudia Fitall", "Cristina Castillo", "Delonte Staten",
+      "Denisa Portillo", "Dina Andrade", "Emmy Jean Francois", "Felipe Henao", "Floridalma Ordonez",
+      "Gabriela Hernandez", "Glenda Martinez", "Grace MacKinnon", "Jalen Jones", "Jamese Bell",
+      "Jana Tayengco", "John Floyd", "Jose Canales", "Josue Bautista", "Juan Molina Hernandez",
+      "Junior Azzab", "Justin Bell", "Karen Escalera-Chavez", "Karla Amaya", "Kayla Broady",
+      "Kaylynne Clarke", "Kelli Burton", "Kevin Proctor", "Kristy Edwards", "Laura Kaplan",
+      "Leticia Ordonez Ramos", "Lilly Biederman", "Marcela Portillo", "Mario Polanco", "Matthew Beltre",
+      "Musashi Williams", "Nathaly Vazquez Rodriguez", "Nery Castro", "Noel (5022) Hernandez", "Oscar Almaraz",
+      "Paulina Suira", "Rodrigue / 5015 Aplogan", "Rosa Alvarenga", "Rosa Lopez", "Samer Chiavello",
+      "Santos Escobar", "Sara Perrone-Rinaldi", "Shaina Hollomon", "Skye Miller", "Terika Green",
+      "Tiana James", "Tinsae Abebe", "Travon Munson", "Vanessa Velasquez", "Wilson Mejia",
+      "Xiomara Flores", "Yeison Chavez", "Yuris Cruz Alvarez"
+    ];
+
+    // 2. 2026 CALENDAR METADATA (NON-LEAP YEAR: FEB = 28 DAYS)
+    const MONTHS_2026 = [
+      { index: 0, name: "January",   short: "Jan", days: 31 },
+      { index: 1, name: "February",  short: "Feb", days: 28 },
+      { index: 2, name: "March",     short: "Mar", days: 31 },
+      { index: 3, name: "April",     short: "Apr", days: 30 },
+      { index: 4, name: "May",       short: "May", days: 31 },
+      { index: 5, name: "June",      short: "Jun", days: 30 },
+      { index: 6, name: "July",      short: "Jul", days: 31 },
+      { index: 7, name: "August",    short: "Aug", days: 31 },
+      { index: 8, name: "September", short: "Sep", days: 30 },
+      { index: 9, name: "October",   short: "Oct", days: 31 },
+      { index: 10, name: "November", short: "Nov", days: 30 },
+      { index: 11, name: "December", short: "Dec", days: 31 }
+    ];
+
+    const POINT_WEIGHTS = { L: 0.5, CO: 1.0, NCNS: 3.0 };
+    const STORAGE_KEY = "the_smith_pq_attendance_2026_v1";
+
+    // 3. APPLICATION STATE
+    let state = {
+      view: "dashboard", // 'dashboard' | 'individual'
+      selectedEmployeeIdx: 0,
+      standingFilter: "all", // 'all' | 'perfect' | 'good' | 'review' | 'ncns'
+      sortBy: "name", // 'name' | 'late' | 'co' | 'ncns' | 'total' | 'points'
+      sortDir: "asc",
+      records: {}, // { [employeeName]: { days: { "M-D": { code: 'L'|'CO'|'NCNS', note: '' } }, monthNotes: { "0": "..." } } }
+      activePopover: null // { empName, monthIdx, day }
+    };
+
+    let trendChartInstance = null;
+
+    // 4. INITIALIZATION & PERSISTENCE
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object" && parsed.records) {
+            state.records = parsed.records;
+          }
+        }
+      } catch (err) {
+        console.error("Failed to parse saved attendance records:", err);
+      }
+
+      // Ensure every roster member has a normalized record structure
+      ROSTER_2026.forEach((name) => {
+        if (!state.records[name]) {
+          state.records[name] = { days: {}, monthNotes: {} };
+        } else {
+          if (!state.records[name].days) state.records[name].days = {};
+          if (!state.records[name].monthNotes) state.records[name].monthNotes = {};
+        }
+      });
+    }
+
+    function saveStateToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          version: 1,
+          updatedAt: new Date().toISOString(),
+          records: state.records
+        }));
+      } catch (err) {
+        showToast("Warning: Browser storage quota exceeded. Export JSON backup.", "error");
+      }
+    }
+
+    // 5. ANALYTICS & STANDING COMPUTATIONS
+    function getEmployeeMetrics(empName) {
+      const rec = state.records[empName] || { days: {}, monthNotes: {} };
+      let late = 0, co = 0, ncns = 0;
+
+      Object.values(rec.days).forEach((entry) => {
+        if (!entry || !entry.code) return;
+        if (entry.code === "L") late++;
+        else if (entry.code === "CO") co++;
+        else if (entry.code === "NCNS") ncns++;
+      });
+
+      const total = late + co + ncns;
+      const points = Number((late * 0.5 + co * 1.0 + ncns * 3.0).toFixed(1));
+
+      let standingKey = "perfect";
+      let standingLabel = "Perfect Attendance";
+      let badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Perfect Attendance</span>`;
+
+      if (ncns > 0) {
+        standingKey = "ncns";
+        standingLabel = "Action Required (NCNS)";
+        badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200"><span class="w-1.5 h-1.5 rounded-full bg-rose-600"></span>Action Required (NCNS)</span>`;
+      } else if (points >= 5) {
+        standingKey = "review";
+        standingLabel = "Review Needed (≥5 pts)";
+        badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Review Needed</span>`;
+      } else if (total > 0) {
+        standingKey = "good";
+        standingLabel = "Good Standing";
+        badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200"><span class="w-1.5 h-1.5 rounded-full bg-sky-500"></span>Good Standing</span>`;
+      }
+
+      return { late, co, ncns, total, points, standingKey, standingLabel, badgeHtml };
+    }
+
+    function getGlobalAnalytics() {
+      let totalLate = 0, totalCO = 0, totalNCNS = 0, perfectCount = 0;
+      const monthlyL = Array(12).fill(0);
+      const monthlyCO = Array(12).fill(0);
+      const monthlyNCNS = Array(12).fill(0);
+
+      ROSTER_2026.forEach((name) => {
+        const m = getEmployeeMetrics(name);
+        totalLate += m.late;
+        totalCO += m.co;
+        totalNCNS += m.ncns;
+        if (m.total === 0) perfectCount++;
+
+        const daysObj = state.records[name]?.days || {};
+        Object.entries(daysObj).forEach(([key, val]) => {
+          if (!val || !val.code) return;
+          const mIdx = parseInt(key.split("-")[0], 10);
+          if (mIdx >= 0 && mIdx < 12) {
+            if (val.code === "L") monthlyL[mIdx]++;
+            else if (val.code === "CO") monthlyCO[mIdx]++;
+            else if (val.code === "NCNS") monthlyNCNS[mIdx]++;
+          }
+        });
+      });
+
+      const totalIncidents = totalLate + totalCO + totalNCNS;
+      const perfectPct = Math.round((perfectCount / ROSTER_2026.length) * 100);
+
+      return {
+        rosterCount: ROSTER_2026.length,
+        totalLate,
+        totalCO,
+        totalNCNS,
+        totalIncidents,
+        perfectCount,
+        perfectPct,
+        monthlyL,
+        monthlyCO,
+        monthlyNCNS
+      };
+    }
+
+    // 6. VIEW NAVIGATION
+    function switchView(targetView) {
+      state.view = targetView;
+      closeCellPopover();
+
+      const dashSec = document.getElementById("view-dashboard");
+      const indSec = document.getElementById("view-individual");
+      const btnDash = document.getElementById("nav-btn-dashboard");
+      const btnInd = document.getElementById("nav-btn-individual");
+
+      if (targetView === "dashboard") {
+        dashSec.classList.remove("hidden");
+        indSec.classList.add("hidden");
+
+        btnDash.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-brass-500 text-obsidian-950 shadow-sm cursor-pointer";
+        btnInd.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-white cursor-pointer";
+
+        document.getElementById("print-subtitle").textContent = "2026 Executive Attendance Summary — All 73 Team Members";
+        renderDashboard();
+      } else {
+        dashSec.classList.add("hidden");
+        indSec.classList.remove("hidden");
+
+        btnInd.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 bg-brass-500 text-obsidian-950 shadow-sm cursor-pointer";
+        btnDash.className = "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 text-slate-300 hover:text-white cursor-pointer";
+
+        const empName = ROSTER_2026[state.selectedEmployeeIdx];
+        document.getElementById("print-subtitle").textContent = `2026 Individual Attendance Record — ${empName}`;
+        renderIndividualSheet();
+      }
+
+      renderSidebarRoster();
+    }
+
+    function openEmployeeSheet(idx) {
+      state.selectedEmployeeIdx = idx;
+      switchView("individual");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function selectEmployeeByIndex(idx) {
+      state.selectedEmployeeIdx = idx;
+      renderIndividualSheet();
+      renderSidebarRoster();
+    }
+
+    function navigateEmployee(delta) {
+      const len = ROSTER_2026.length;
+      state.selectedEmployeeIdx = (state.selectedEmployeeIdx + delta + len) % len;
+      renderIndividualSheet();
+      renderSidebarRoster();
+    }
+
+    // 7. RENDER SIDEBAR 73-EMPLOYEE ROSTER
+    function renderSidebarRoster() {
+      const container = document.getElementById("sidebar-roster-list");
+      const query = (document.getElementById("sidebar-search-input")?.value || "").trim().toLowerCase();
+
+      const filtered = ROSTER_2026.map((name, idx) => ({ name, idx }))
+        .filter((item) => item.name.toLowerCase().includes(query));
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-slate-400">No team members match "${escapeHtml(query)}"</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(({ name, idx }) => {
+        const m = getEmployeeMetrics(name);
+        const isActive = state.view === "individual" && state.selectedEmployeeIdx === idx;
+
+        let dotClass = "bg-emerald-500";
+        if (m.standingKey === "ncns") dotClass = "bg-rose-600";
+        else if (m.standingKey === "review") dotClass = "bg-amber-500";
+        else if (m.standingKey === "good") dotClass = "bg-sky-500";
+
+        return `
+          <button
+            onclick="openEmployeeSheet(${idx})"
+            class="w-full text-left px-3.5 py-2.5 flex items-center justify-between gap-2 transition cursor-pointer ${
+              isActive
+                ? "bg-brass-50/90 border-l-4 border-brass-500 font-bold text-obsidian-900"
+                : "hover:bg-slate-50 text-slate-700"
+            }"
+          >
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-[11px] font-mono text-slate-400 w-5 shrink-0">${String(idx + 1).padStart(2, "0")}</span>
+              <span class="truncate text-xs ${isActive ? "font-bold text-obsidian-900" : "font-medium"}">${escapeHtml(name)}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              ${m.points > 0 ? `<span class="text-[11px] font-semibold text-slate-500">${m.points}p</span>` : ""}
+              <span class="w-2 h-2 rounded-full ${dotClass}" title="${m.standingLabel}"></span>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    // 8. RENDER EXECUTIVE SUMMARY DASHBOARD
+    function renderDashboard() {
+      renderDashboardKPIs();
+      renderMonthlyChart();
+      renderStandingFilterPills();
+      renderDashboardTable();
+    }
+
+    function renderDashboardKPIs() {
+      const stats = getGlobalAnalytics();
+      const kpis = [
+        {
+          label: "Active Roster",
+          value: stats.rosterCount,
+          sub: "Store 105 Team",
+          accent: "border-obsidian-900",
+          valClass: "text-obsidian-900"
+        },
+        {
+          label: "Total Late (L)",
+          value: stats.totalLate,
+          sub: `${(stats.totalLate * 0.5).toFixed(1)} pts accrued`,
+          accent: "border-amber-500",
+          valClass: "text-amber-600"
+        },
+        {
+          label: "Called Out (CO)",
+          value: stats.totalCO,
+          sub: `${stats.totalCO.toFixed(1)} pts accrued`,
+          accent: "border-blue-600",
+          valClass: "text-blue-600"
+        },
+        {
+          label: "No Call / No Show",
+          value: stats.totalNCNS,
+          sub: `${(stats.totalNCNS * 3.0).toFixed(1)} pts accrued`,
+          accent: "border-rose-600",
+          valClass: "text-rose-600"
+        },
+        {
+          label: "Total Incidents",
+          value: stats.totalIncidents,
+          sub: "2026 YTD Combined",
+          accent: "border-brass-500",
+          valClass: "text-obsidian-900"
+        },
+        {
+          label: "Perfect Attendance",
+          value: `${stats.perfectCount}`,
+          sub: `${stats.perfectPct}% of roster (0 pts)`,
+          accent: "border-emerald-500",
+          valClass: "text-emerald-600"
+        }
+      ];
+
+      document.getElementById("dashboard-kpi-grid").innerHTML = kpis.map((k) => `
+        <div class="bg-white rounded-2xl border border-slate-200/90 border-t-4 ${k.accent} shadow-executive p-4 print-shadow-none">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">${k.label}</div>
+          <div class="font-display font-extrabold text-2xl sm:text-3xl mt-1 ${k.valClass}">${k.value}</div>
+          <div class="text-[11px] text-slate-400 mt-1 font-medium">${k.sub}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderMonthlyChart() {
+      const stats = getGlobalAnalytics();
+      const ctx = document.getElementById("monthlyTrendChart");
+      if (!ctx || typeof Chart === "undefined") return;
+
+      if (trendChartInstance) {
+        trendChartInstance.destroy();
+      }
+
+      trendChartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: MONTHS_2026.map((m) => m.short),
+          datasets: [
+            {
+              label: "Late (L)",
+              data: stats.monthlyL,
+              backgroundColor: "#F59E0B",
+              borderRadius: 4,
+              barPercentage: 0.62
+            },
+            {
+              label: "Called Out (CO)",
+              data: stats.monthlyCO,
+              backgroundColor: "#2563EB",
+              borderRadius: 4,
+              barPercentage: 0.62
+            },
+            {
+              label: "No Call / No Show (NCNS)",
+              data: stats.monthlyNCNS,
+              backgroundColor: "#E11D48",
+              borderRadius: 4,
+              barPercentage: 0.62
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: "#141923",
+              titleFont: { family: "Plus Jakarta Sans", weight: "bold" },
+              bodyFont: { family: "Inter" },
+              padding: 10,
+              cornerRadius: 8
+            }
+          },
+          scales: {
+            x: {
+              stacked: true,
+              grid: { display: false },
+              ticks: { font: { family: "Inter", size: 11, weight: "600" }, color: "#475569" }
+            },
+            y: {
+              stacked: true,
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1,
+                precision: 0,
+                font: { family: "Inter", size: 11 },
+                color: "#64748B"
+              },
+              grid: { color: "#F1F5F9" }
+            }
+          }
+        }
+      });
+    }
+
+    function renderStandingFilterPills() {
+      const counts = { all: 73, perfect: 0, good: 0, review: 0, ncns: 0 };
+      ROSTER_2026.forEach((name) => {
+        const m = getEmployeeMetrics(name);
+        counts[m.standingKey]++;
+      });
+
+      const pills = [
+        { key: "all", label: `All (${counts.all})` },
+        { key: "perfect", label: `Perfect Attendance (${counts.perfect})` },
+        { key: "good", label: `Good Standing (${counts.good})` },
+        { key: "review", label: `Review Needed ≥5 pts (${counts.review})` },
+        { key: "ncns", label: `Action Required NCNS (${counts.ncns})` }
+      ];
+
+      document.getElementById("standing-filter-pills").innerHTML = pills.map((p) => {
+        const active = state.standingFilter === p.key;
+        return `
+          <button
+            onclick="setStandingFilter('${p.key}')"
+            class="px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer ${
+              active
+                ? "bg-obsidian-900 text-white shadow-xs"
+                : "bg-slate-100 text-slate-600 hover:bg-slate-200/80"
+            }"
+          >
+            ${p.label}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function setStandingFilter(key) {
+      state.standingFilter = key;
+      renderStandingFilterPills();
+      renderDashboardTable();
+    }
+
+    function setSort(column) {
+      if (state.sortBy === column) {
+        state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+      } else {
+        state.sortBy = column;
+        state.sortDir = column === "name" ? "asc" : "desc";
+      }
+      renderDashboardTable();
+    }
+
+    function renderDashboardTable() {
+      const searchQ = (document.getElementById("table-search-input")?.value || "").trim().toLowerCase();
+
+      // Update sort indicators
+      ["name", "late", "co", "ncns", "total", "points"].forEach((col) => {
+        const el = document.getElementById(`sort-ind-${col}`);
+        if (el) {
+          el.textContent = state.sortBy === col ? (state.sortDir === "asc" ? "↑" : "↓") : "";
+        }
+      });
+
+      let rows = ROSTER_2026.map((name, idx) => ({
+        name,
+        idx,
+        metrics: getEmployeeMetrics(name)
+      }));
+
+      // Filter by standing pill
+      if (state.standingFilter !== "all") {
+        rows = rows.filter((r) => r.metrics.standingKey === state.standingFilter);
+      }
+
+      // Filter by search text
+      if (searchQ) {
+        rows = rows.filter((r) => r.name.toLowerCase().includes(searchQ));
+      }
+
+      // Sort rows
+      rows.sort((a, b) => {
+        let cmp = 0;
+        if (state.sortBy === "name") {
+          cmp = a.name.localeCompare(b.name);
+        } else {
+          cmp = a.metrics[state.sortBy] - b.metrics[state.sortBy];
+          if (cmp === 0) cmp = a.name.localeCompare(b.name);
+        }
+        return state.sortDir === "asc" ? cmp : -cmp;
+      });
+
+      const tbody = document.getElementById("dashboard-table-body");
+      if (rows.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" class="py-10 text-center text-sm text-slate-400">
+              No team members match the current filter criteria.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(({ name, idx, metrics }) => `
+        <tr class="hover:bg-slate-50/90 transition group">
+          <td class="py-3 px-4 text-center font-mono text-xs text-slate-400">${idx + 1}</td>
+          <td class="py-3 px-4">
+            <button
+              onclick="openEmployeeSheet(${idx})"
+              class="font-semibold text-obsidian-900 hover:text-brass-600 transition text-left flex items-center gap-2 cursor-pointer"
+            >
+              <span>${escapeHtml(name)}</span>
+              <svg class="w-3.5 h-3.5 text-slate-300 group-hover:text-brass-500 transition no-print" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+            </button>
+          </td>
+          <td class="py-3 px-3 text-center">
+            ${metrics.late > 0
+              ? `<span class="inline-block min-w-[26px] px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-xs">${metrics.late}</span>`
+              : `<span class="text-slate-300">0</span>`}
+          </td>
+          <td class="py-3 px-3 text-center">
+            ${metrics.co > 0
+              ? `<span class="inline-block min-w-[26px] px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 font-bold text-xs">${metrics.co}</span>`
+              : `<span class="text-slate-300">0</span>`}
+          </td>
+          <td class="py-3 px-3 text-center">
+            ${metrics.ncns > 0
+              ? `<span class="inline-block min-w-[26px] px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 font-bold text-xs">${metrics.ncns}</span>`
+              : `<span class="text-slate-300">0</span>`}
+          </td>
+          <td class="py-3 px-3 text-center font-semibold text-slate-700">${metrics.total}</td>
+          <td class="py-3 px-3 text-center">
+            <span class="font-display font-bold ${metrics.points >= 5 ? "text-rose-600" : metrics.points > 0 ? "text-obsidian-900" : "text-slate-400"}">
+              ${metrics.points.toFixed(1)}
+            </span>
+          </td>
+          <td class="py-3 px-4">${metrics.badgeHtml}</td>
+          <td class="py-3 px-4 text-right no-print">
+            <button
+              onclick="openQuickLogModal(${idx})"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-brass-500 text-slate-700 hover:text-obsidian-950 font-semibold text-xs transition cursor-pointer"
+            >
+              + Log
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    // 9. RENDER INDIVIDUAL EMPLOYEE FULL-YEAR 12-MONTH SHEET
+    function renderIndividualSheet() {
+      const idx = state.selectedEmployeeIdx;
+      const empName = ROSTER_2026[idx];
+      const empRec = state.records[empName];
+      const metrics = getEmployeeMetrics(empName);
+
+      // Sync employee dropdown options
+      const selectEl = document.getElementById("employee-select-dropdown");
+      selectEl.innerHTML = ROSTER_2026.map((n, i) => `
+        <option value="${i}" ${i === idx ? "selected" : ""}>${i + 1}. ${escapeHtml(n)}</option>
+      `).join("");
+
+      document.getElementById("ind-roster-position").textContent = `Employee ${idx + 1} of ${ROSTER_2026.length}`;
+
+      // Render Employee KPI Strip
+      document.getElementById("individual-kpi-strip").innerHTML = `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Late (L)</div>
+          <div class="font-display font-extrabold text-xl text-amber-600 mt-0.5">${metrics.late}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Called Out (CO)</div>
+          <div class="font-display font-extrabold text-xl text-blue-600 mt-0.5">${metrics.co}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">No Call / Show</div>
+          <div class="font-display font-extrabold text-xl text-rose-600 mt-0.5">${metrics.ncns}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Total Incidents</div>
+          <div class="font-display font-extrabold text-xl text-obsidian-900 mt-0.5">${metrics.total}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Annual Points</div>
+          <div class="font-display font-extrabold text-xl text-obsidian-900 mt-0.5">${metrics.points.toFixed(1)}</div>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col justify-center">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">2026 Standing</div>
+          <div>${metrics.badgeHtml}</div>
+        </div>
+      `;
+
+      // Build 12-Month × 31-Day Table Header
+      let dayHeaders = "";
+      for (let d = 1; d <= 31; d++) {
+        dayHeaders += `<th class="py-2.5 px-1 text-center font-mono text-[11px] font-semibold text-slate-300 border-l border-obsidian-800 min-w-[30px]">${d}</th>`;
+      }
+
+      let html = `
+        <thead>
+          <tr class="bg-obsidian-900 text-white text-[11px] uppercase tracking-wider">
+            <th class="sticky-col-left bg-obsidian-900 py-3 px-3.5 text-left font-bold min-w-[105px] border-r border-obsidian-700">Month</th>
+            ${dayHeaders}
+            <th class="py-3 px-2 text-center font-bold bg-obsidian-800 border-l border-obsidian-700 min-w-[44px]" title="Late">L</th>
+            <th class="py-3 px-2 text-center font-bold bg-obsidian-800 border-l border-obsidian-700 min-w-[44px]" title="Called Out">CO</th>
+            <th class="py-3 px-2 text-center font-bold bg-obsidian-800 border-l border-obsidian-700 min-w-[52px]" title="No Call No Show">NCNS</th>
+            <th class="py-3 px-2 text-center font-bold bg-obsidian-800 border-l border-obsidian-700 min-w-[48px]" title="Total Incidents">Tot</th>
+            <th class="py-3 px-2 text-center font-bold bg-obsidian-800 border-l border-obsidian-700 min-w-[50px]" title="Points">Pts</th>
+            <th class="py-3 px-3 text-left font-bold bg-obsidian-800 border-l border-obsidian-700 min-w-[210px]">Manager Notes</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+      `;
+
+      let sumL = 0, sumCO = 0, sumNCNS = 0, sumTot = 0, sumPts = 0;
+
+      MONTHS_2026.forEach((m) => {
+        let mL = 0, mCO = 0, mNCNS = 0;
+        let dayCells = "";
+
+        for (let d = 1; d <= 31; d++) {
+          if (d > m.days) {
+            // Invalid 2026 calendar date (Feb 29-31, Apr 31, Jun 31, Sep 31, Nov 31)
+            dayCells += `<td class="invalid-date-cell border-l border-slate-200/80 h-9"></td>`;
+          } else {
+            const key = `${m.index}-${d}`;
+            const cellData = empRec.days[key];
+            const code = cellData?.code || "";
+            const note = cellData?.note || "";
+
+            if (code === "L") mL++;
+            else if (code === "CO") mCO++;
+            else if (code === "NCNS") mNCNS++;
+
+            let cellStyle = "bg-white hover:bg-brass-50/70 text-slate-400";
+            let badgeText = "";
+            if (code === "L") {
+              cellStyle = "bg-amber-100 hover:bg-amber-200/80 text-amber-900 font-extrabold";
+              badgeText = "L";
+            } else if (code === "CO") {
+              cellStyle = "bg-blue-100 hover:bg-blue-200/80 text-blue-900 font-extrabold";
+              badgeText = "CO";
+            } else if (code === "NCNS") {
+              cellStyle = "bg-rose-100 hover:bg-rose-200/80 text-rose-900 font-extrabold";
+              badgeText = "NC";
+            }
+
+            const titleAttr = `${m.name} ${d}, 2026${code ? ` — ${code}` : ""}${note ? ` (${note})` : ""}`;
+
+            dayCells += `
+              <td
+                onclick="openCellPopover(event, ${m.index}, ${d})"
+                title="${escapeHtml(titleAttr)}"
+                class="relative border-l border-slate-200/80 h-9 text-center cursor-pointer select-none transition-colors ${cellStyle}"
+              >
+                <span class="text-[10px] tracking-tighter">${badgeText}</span>
+                ${note ? `<span class="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-obsidian-900" title="${escapeHtml(note)}"></span>` : ""}
+              </td>
+            `;
+          }
+        }
+
+        const mTot = mL + mCO + mNCNS;
+        const mPts = Number((mL * 0.5 + mCO * 1.0 + mNCNS * 3.0).toFixed(1));
+
+        sumL += mL;
+        sumCO += mCO;
+        sumNCNS += mNCNS;
+        sumTot += mTot;
+        sumPts += mPts;
+
+        const mNote = empRec.monthNotes[String(m.index)] || "";
+
+        html += `
+          <tr class="group hover:bg-slate-50/50">
+            <td class="sticky-col-left bg-white group-hover:bg-slate-50 py-2 px-3.5 font-display font-bold text-obsidian-900 border-r border-slate-200">
+              ${m.name}
+            </td>
+            ${dayCells}
+            <td class="py-2 px-2 text-center font-semibold border-l border-slate-200 ${mL > 0 ? "text-amber-700 bg-amber-50/40" : "text-slate-300"}">${mL}</td>
+            <td class="py-2 px-2 text-center font-semibold border-l border-slate-200 ${mCO > 0 ? "text-blue-700 bg-blue-50/40" : "text-slate-300"}">${mCO}</td>
+            <td class="py-2 px-2 text-center font-semibold border-l border-slate-200 ${mNCNS > 0 ? "text-rose-700 bg-rose-50/40" : "text-slate-300"}">${mNCNS}</td>
+            <td class="py-2 px-2 text-center font-bold border-l border-slate-200 text-slate-700 bg-slate-50/60">${mTot}</td>
+            <td class="py-2 px-2 text-center font-bold border-l border-slate-200 ${mPts > 0 ? "text-obsidian-900" : "text-slate-400"} bg-slate-50/60">${mPts.toFixed(1)}</td>
+            <td class="py-1.5 px-2.5 border-l border-slate-200 bg-white">
+              <input
+                type="text"
+                value="${escapeHtml(mNote)}"
+                placeholder="Add ${m.short} note..."
+                onchange="updateMonthNote(${m.index}, this.value)"
+                class="w-full px-2 py-1 text-xs text-slate-700 bg-transparent hover:bg-slate-50 focus:bg-white border border-transparent focus:border-brass-500 rounded-md focus:outline-none transition"
+              />
+            </td>
+          </tr>
+        `;
+      });
+
+      // Bottom Annual Total Row
+      html += `
+        </tbody>
+        <tfoot>
+          <tr class="bg-obsidian-900 text-white font-display font-bold text-xs">
+            <td class="sticky-col-left bg-obsidian-900 py-3 px-3.5 uppercase tracking-wider text-brass-400 border-r border-obsidian-700">Annual Total</td>
+            <td colspan="31" class="py-3 px-4 text-right text-slate-400 font-sans font-normal text-[11px] border-l border-obsidian-800">
+              2026 Full-Year Rollup &mdash; ${escapeHtml(empName)}
+            </td>
+            <td class="py-3 px-2 text-center text-amber-400 border-l border-obsidian-700">${sumL}</td>
+            <td class="py-3 px-2 text-center text-blue-400 border-l border-obsidian-700">${sumCO}</td>
+            <td class="py-3 px-2 text-center text-rose-400 border-l border-obsidian-700">${sumNCNS}</td>
+            <td class="py-3 px-2 text-center text-white border-l border-obsidian-700">${sumTot}</td>
+            <td class="py-3 px-2 text-center text-brass-400 border-l border-obsidian-700">${sumPts.toFixed(1)}</td>
+            <td class="py-3 px-3 text-slate-400 font-sans font-normal text-[11px] border-l border-obsidian-700">Auto-calculated</td>
+          </tr>
+        </tfoot>
+      `;
+
+      document.getElementById("individual-matrix-table").innerHTML = html;
+    }
+
+    function updateMonthNote(monthIdx, value) {
+      const empName = ROSTER_2026[state.selectedEmployeeIdx];
+      state.records[empName].monthNotes[String(monthIdx)] = value.trim();
+      saveStateToStorage();
+      showToast(`Saved ${MONTHS_2026[monthIdx].name} note for ${empName}`, "success");
+    }
+
+    // 10. CELL POPOVER LOGIC (INSTANT CLICK TO LOG/CLEAR ON MATRIX)
+    function openCellPopover(event, monthIdx, day) {
+      event.stopPropagation();
+      const empName = ROSTER_2026[state.selectedEmployeeIdx];
+      const key = `${monthIdx}-${day}`;
+      const existing = state.records[empName].days[key] || { code: "", note: "" };
+
+      state.activePopover = { empName, monthIdx, day };
+
+      document.getElementById("popover-date-label").textContent = `${MONTHS_2026[monthIdx].name} ${day}, 2026`;
+      document.getElementById("popover-emp-label").textContent = empName;
+      document.getElementById("popover-day-note").value = existing.note || "";
+
+      const pop = document.getElementById("cell-popover");
+      pop.classList.remove("hidden");
+
+      // Smart positioning inside viewport
+      const rect = event.currentTarget.getBoundingClientRect();
+      const popWidth = 256;
+      const popHeight = 290;
+
+      let left = rect.left + rect.width / 2 - popWidth / 2;
+      let top = rect.bottom + 8;
+
+      if (left < 12) left = 12;
+      if (left + popWidth > window.innerWidth - 12) left = window.innerWidth - popWidth - 12;
+      if (top + popHeight > window.innerHeight - 12) {
+        top = Math.max(12, rect.top - popHeight - 8);
+      }
+
+      pop.style.left = `${left}px`;
+      pop.style.top = `${top}px`;
+    }
+
+    function closeCellPopover() {
+      const pop = document.getElementById("cell-popover");
+      if (pop) pop.classList.add("hidden");
+      state.activePopover = null;
+    }
+
+    function applyCellCode(code) {
+      if (!state.activePopover) return;
+      const { empName, monthIdx, day } = state.activePopover;
+      const key = `${monthIdx}-${day}`;
+      const noteVal = document.getElementById("popover-day-note").value.trim();
+
+      if (!code && !noteVal) {
+        delete state.records[empName].days[key];
+      } else {
+        state.records[empName].days[key] = { code, note: noteVal };
+      }
+
+      saveStateToStorage();
+      closeCellPopover();
+      renderIndividualSheet();
+      renderSidebarRoster();
+
+      const label = code ? `Marked ${code}` : "Cleared entry";
+      showToast(`${label} on ${MONTHS_2026[monthIdx].short} ${day} for ${empName}`, "success");
+    }
+
+    function savePopoverDayNote() {
+      if (!state.activePopover) return;
+      const { empName, monthIdx, day } = state.activePopover;
+      const key = `${monthIdx}-${day}`;
+      const existingCode = state.records[empName].days[key]?.code || "";
+      const noteVal = document.getElementById("popover-day-note").value.trim();
+
+      if (!existingCode && !noteVal) {
+        delete state.records[empName].days[key];
+      } else {
+        state.records[empName].days[key] = { code: existingCode, note: noteVal };
+      }
+
+      saveStateToStorage();
+      closeCellPopover();
+      renderIndividualSheet();
+      showToast(`Updated note for ${MONTHS_2026[monthIdx].short} ${day}`, "success");
+    }
+
+    // 11. QUICK LOG INCIDENT MODAL
+    function openQuickLogModal(preselectedEmpIdx = null) {
+      const modal = document.getElementById("quick-log-modal");
+      document.getElementById("modal-emp-search").value = "";
+      const targetIdx = preselectedEmpIdx !== null ? preselectedEmpIdx : state.selectedEmployeeIdx;
+      filterModalEmployeeOptions(targetIdx);
+
+      // Default date in 2026
+      const now = new Date();
+      let defaultDate = "2026-11-23";
+      if (now.getFullYear() === 2026) {
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const dd = String(now.getDate()).padStart(2, "0");
+        defaultDate = `2026-${mm}-${dd}`;
+      }
+      document.getElementById("modal-date-input").value = defaultDate;
+      document.getElementById("modal-note-input").value = "";
+
+      modal.classList.remove("hidden");
+    }
+
+    function closeQuickLogModal() {
+      document.getElementById("quick-log-modal").classList.add("hidden");
+    }
+
+    function filterModalEmployeeOptions(forceSelectedIdx = null) {
+      const q = (document.getElementById("modal-emp-search").value || "").trim().toLowerCase();
+      const selectEl = document.getElementById("modal-emp-select");
+      const currentVal = forceSelectedIdx !== null ? forceSelectedIdx : Number(selectEl.value);
+
+      const matches = ROSTER_2026.map((name, idx) => ({ name, idx }))
+        .filter((item) => item.name.toLowerCase().includes(q));
+
+      selectEl.innerHTML = matches.map(({ name, idx }) => `
+        <option value="${idx}" ${idx === currentVal ? "selected" : ""}>${idx + 1}. ${escapeHtml(name)}</option>
+      `).join("");
+    }
+
+    function submitQuickLog(event) {
+      event.preventDefault();
+      const empIdx = Number(document.getElementById("modal-emp-select").value);
+      const empName = ROSTER_2026[empIdx];
+      const dateStr = document.getElementById("modal-date-input").value; // YYYY-MM-DD
+      const code = document.querySelector('input[name="incidentCode"]:checked')?.value || "L";
+      const note = document.getElementById("modal-note-input").value.trim();
+
+      if (!empName || !dateStr) return;
+
+      const parts = dateStr.split("-");
+      const monthIdx = parseInt(parts[1], 10) - 1;
+      const day = parseInt(parts[2], 10);
+      const key = `${monthIdx}-${day}`;
+
+      state.records[empName].days[key] = { code, note };
+
+      // Append note to that month's Manager Notes if provided
+      if (note) {
+        const stamp = `[${MONTHS_2026[monthIdx].short} ${day} - ${code}] ${note}`;
+        const prevMonthNote = state.records[empName].monthNotes[String(monthIdx)] || "";
+        state.records[empName].monthNotes[String(monthIdx)] = prevMonthNote
+          ? `${prevMonthNote}; ${stamp}`
+          : stamp;
+      }
+
+      saveStateToStorage();
+      closeQuickLogModal();
+
+      if (state.view === "dashboard") {
+        renderDashboard();
+      } else {
+        state.selectedEmployeeIdx = empIdx;
+        renderIndividualSheet();
+      }
+      renderSidebarRoster();
+
+      showToast(`Logged ${code} for ${empName} (${MONTHS_2026[monthIdx].short} ${day}, 2026)`, "success");
+    }
+
+    // 12. CSV EXPORT & JSON BACKUP / RESTORE
+    function exportSummaryCSV() {
+      const headers = ["#", "Team Member", "Late (L)", "Called Out (CO)", "NCNS", "Total Incidents", "Points", "Standing"];
+      const lines = [headers.join(",")];
+
+      ROSTER_2026.forEach((name, idx) => {
+        const m = getEmployeeMetrics(name);
+        lines.push([
+          idx + 1,
+          `"${name.replace(/"/g, '""')}"`,
+          m.late,
+          m.co,
+          m.ncns,
+          m.total,
+          m.points.toFixed(1),
+          `"${m.standingLabel}"`
+        ].join(","));
+      });
+
+      downloadBlob(lines.join("\n"), "The_Smith_PQ105_2026_Executive_Summary.csv", "text/csv;charset=utf-8;");
+      showToast("Downloaded 73-Roster Executive Summary CSV", "success");
+    }
+
+    function exportIndividualCSV() {
+      const empName = ROSTER_2026[state.selectedEmployeeIdx];
+      const empRec = state.records[empName];
+
+      const dayCols = Array.from({ length: 31 }, (_, i) => String(i + 1));
+      const headers = ["Month", ...dayCols, "Late (L)", "Called Out (CO)", "NCNS", "Total", "Points", "Manager Notes"];
+      const lines = [headers.join(",")];
+
+      MONTHS_2026.forEach((m) => {
+        let mL = 0, mCO = 0, mNCNS = 0;
+        const cells = [];
+
+        for (let d = 1; d <= 31; d++) {
+          if (d > m.days) {
+            cells.push("N/A");
+          } else {
+            const code = empRec.days[`${m.index}-${d}`]?.code || "";
+            if (code === "L") mL++;
+            else if (code === "CO") mCO++;
+            else if (code === "NCNS") mNCNS++;
+            cells.push(code);
+          }
+        }
+
+        const tot = mL + mCO + mNCNS;
+        const pts = (mL * 0.5 + mCO * 1.0 + mNCNS * 3.0).toFixed(1);
+        const note = (empRec.monthNotes[String(m.index)] || "").replace(/"/g, '""');
+
+        lines.push([m.name, ...cells, mL, mCO, mNCNS, tot, pts, `"${note}"`].join(","));
+      });
+
+      const safeName = empName.replace(/[^a-zA-Z0-9_-]/g, "_");
+      downloadBlob(lines.join("\n"), `The_Smith_PQ105_2026_${safeName}.csv`, "text/csv;charset=utf-8;");
+      showToast(`Exported 2026 CSV sheet for ${empName}`, "success");
+    }
+
+    function exportBackupJSON() {
+      const payload = {
+        store: "The Smith - Penn Quarter (105)",
+        year: 2026,
+        exportedAt: new Date().toISOString(),
+        rosterCount: ROSTER_2026.length,
+        records: state.records
+      };
+      downloadBlob(JSON.stringify(payload, null, 2), "The_Smith_PQ105_2026_Attendance_Backup.json", "application/json");
+      showToast("JSON Backup downloaded", "success");
+    }
+
+    function importBackupJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== "object" || !parsed.records) {
+            throw new Error("Invalid backup structure.");
+          }
+          ROSTER_2026.forEach((name) => {
+            if (parsed.records[name]) {
+              state.records[name] = {
+                days: parsed.records[name].days || {},
+                monthNotes: parsed.records[name].monthNotes || {}
+              };
+            }
+          });
+          saveStateToStorage();
+          if (state.view === "dashboard") renderDashboard();
+          else renderIndividualSheet();
+          renderSidebarRoster();
+          showToast("Attendance backup successfully restored!", "success");
+        } catch (err) {
+          showToast("Invalid JSON backup file selected.", "error");
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadBlob(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // 13. RESET DATA CONFIRMATION
+    function openResetConfirmModal() {
+      document.getElementById("reset-confirm-modal").classList.remove("hidden");
+    }
+
+    function closeResetConfirmModal() {
+      document.getElementById("reset-confirm-modal").classList.add("hidden");
+    }
+
+    function confirmResetAllData() {
+      ROSTER_2026.forEach((name) => {
+        state.records[name] = { days: {}, monthNotes: {} };
+      });
+      saveStateToStorage();
+      closeResetConfirmModal();
+      if (state.view === "dashboard") renderDashboard();
+      else renderIndividualSheet();
+      renderSidebarRoster();
+      showToast("All 2026 attendance records have been cleared.", "info");
+    }
+
+    // 14. HEADER DROPDOWN & GLOBAL LISTENERS
+    function toggleDataMenu() {
+      document.getElementById("data-menu-dropdown").classList.toggle("hidden");
+    }
+
+    function closeDataMenu() {
+      document.getElementById("data-menu-dropdown").classList.add("hidden");
+    }
+
+    document.addEventListener("click", (e) => {
+      const menuWrapper = document.getElementById("data-menu-wrapper");
+      if (menuWrapper && !menuWrapper.contains(e.target)) {
+        closeDataMenu();
+      }
+      const popover = document.getElementById("cell-popover");
+      if (popover && !popover.classList.contains("hidden") && !popover.contains(e.target)) {
+        closeCellPopover();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeCellPopover();
+        closeQuickLogModal();
+        closeResetConfirmModal();
+        closeDataMenu();
+      }
+    });
+
+    // 15. TOAST FEEDBACK & HELPERS
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+
+      const borderColors = {
+        success: "border-emerald-500",
+        error: "border-rose-500",
+        info: "border-brass-500"
+      };
+
+      toast.className = `pointer-events-auto bg-obsidian-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg border-l-4 ${borderColors[type] || borderColors.info} flex items-center gap-2.5 transition-all duration-300`;
+      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(8px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // 16. BOOTSTRAP APPLICATION
+    window.addEventListener("DOMContentLoaded", () => {
+      loadStateFromStorage();
+      document.getElementById("print-date-stamp").textContent = `Generated: ${new Date().toLocaleDateString("en-US", {
+        month: "short", day: "numeric", year: "numeric"
+      })}`;
+      renderSidebarRoster();
+      renderDashboard();
+    });
+  </script>
+</body>
+</html>
